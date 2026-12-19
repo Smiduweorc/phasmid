@@ -358,13 +358,6 @@ await db.users.insert({ email: input, emailKey: normalized });
 - A Microsoft 365 tenant admin can turn plus-addressing off, after which `a+b@` and `a@` are different mailboxes. For such a tenant, override `microsoft-365` without `subaddressSeparators`.
 - Timeouts, retries and coalescing of concurrent lookups for one domain are not included: put them in your `resolveMx` (Firefly does all three). How long a cached lookup stays fresh is your store's call (Repletes handles refresh policy).
 
-## TypeScript 7
-
-`tsc` is TypeScript 7 (the native compiler), installed as `typescript7`. The
-`typescript` name points at `@typescript/typescript6` because TypeDoc still
-loads the TypeScript 6 JavaScript API, which TypeScript 7 does not ship. Drop
-the alias once TypeDoc supports TypeScript 7.
-
 ## License
 
 ISC
