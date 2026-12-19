@@ -1,6 +1,6 @@
 {
 	"name": "phasmid",
-	"version": "3.0.1",
+	"version": "4.0.0",
 	"description": "TypeScript library for data transformation and normalization.",
 	"type": "module",
 	"sideEffects": false,

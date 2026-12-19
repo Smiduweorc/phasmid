@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - 2026-12-19
+
+### Miscellaneous Tasks
+
+- [**breaking**] Move to Bun 1.5, Biome, TypeScript 7.1 and Node 26 LTS
+- Force LF line endings so Biome passes on Windows
+
 ## [3.0.1] - 2026-12-19
 
 ### Miscellaneous Tasks
