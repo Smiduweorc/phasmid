@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.0.1] - 2026-12-19
+
+### Miscellaneous Tasks
+
+- Pin github actions to commit shas
+- Bump lefthook from 2.2.2 to 2.2.4
+- Bump @types/node from 26.6.6 to 26.6.11
+- Bump @commitlint/config-conventional
+- Bump @commitlint/cli from 21.2.4 to 21.3.0
+- Bump eslint from 10.15.0 to 10.16.0
+- Bump actions/setup-node from 7.1.0 to 7.2.0
+- Bump lefthook from 2.2.4 to 2.3.1
+- Bump lefthook from 2.3.1 to 2.3.2
+- Bump typescript-eslint from 8.74.0 to 8.75.0
+- Bump @types/node from 26.6.11 to 26.6.12
+- Bump eslint from 10.16.0 to 10.17.0
+
 ## [3.0.0] - 2026-11-27
 
 ### Features
