@@ -1,10 +1,10 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
 	getEmailProvider,
 	isSameEmail,
-	normalizeEmail,
 	type NormalizeOptions,
+	normalizeEmail,
 	type ProviderRule,
 } from "../index.js";
 
@@ -20,39 +20,25 @@ test("custom provider configuration", async (t) => {
 	const options: NormalizeOptions = { providers: [corporate] };
 
 	await t.test("applies a user-defined provider", () => {
-		assert.equal(
-			normalizeEmail("John.Doe+x@mycompany.com", options),
-			"johndoe@mycompany.com",
-		);
+		assert.equal(normalizeEmail("John.Doe+x@mycompany.com", options), "johndoe@mycompany.com");
 	});
 
 	await t.test("collapses a custom alias domain", () => {
-		assert.equal(
-			normalizeEmail("john@mycompany.co", options),
-			"john@mycompany.com",
-		);
+		assert.equal(normalizeEmail("john@mycompany.co", options), "john@mycompany.com");
 	});
 
 	await t.test("still applies built-in providers when extending", () => {
-		assert.equal(
-			normalizeEmail("John.Doe@gmail.com", options),
-			"johndoe@gmail.com",
-		);
+		assert.equal(normalizeEmail("John.Doe@gmail.com", options), "johndoe@gmail.com");
 	});
 });
 
 test("provider override", async (t) => {
 	const override: NormalizeOptions = {
-		providers: [
-			{ id: "gmail-strict", domains: ["gmail.com"], lowercaseLocal: true },
-		],
+		providers: [{ id: "gmail-strict", domains: ["gmail.com"], lowercaseLocal: true }],
 	};
 
 	await t.test("a custom provider can override a built-in domain", () => {
-		assert.equal(
-			normalizeEmail("John.Doe@gmail.com", override),
-			"john.doe@gmail.com",
-		);
+		assert.equal(normalizeEmail("John.Doe@gmail.com", override), "john.doe@gmail.com");
 		assert.equal(getEmailProvider("a@gmail.com", override), "gmail-strict");
 	});
 });
@@ -72,10 +58,7 @@ test("replaceDefaultProviders", async (t) => {
 
 	await t.test("ignores built-ins and applies only the supplied providers", () => {
 		assert.equal(getEmailProvider("a@gmail.com", replaced), null);
-		assert.equal(
-			normalizeEmail("John.Doe+x@gmail.com", replaced),
-			"John.Doe+x@gmail.com",
-		);
+		assert.equal(normalizeEmail("John.Doe+x@gmail.com", replaced), "John.Doe+x@gmail.com");
 		assert.equal(normalizeEmail("John+x@only.com", replaced), "john@only.com");
 	});
 });
@@ -86,14 +69,8 @@ test("defaultRule", async (t) => {
 	};
 
 	await t.test("applies to unknown domains only", () => {
-		assert.equal(
-			normalizeEmail("John+tag@example.com", withDefault),
-			"john@example.com",
-		);
-		assert.equal(
-			normalizeEmail("john+tag@yahoo.com", withDefault),
-			"john+tag@yahoo.com",
-		);
+		assert.equal(normalizeEmail("John+tag@example.com", withDefault), "john@example.com");
+		assert.equal(normalizeEmail("john+tag@yahoo.com", withDefault), "john+tag@yahoo.com");
 	});
 });
 

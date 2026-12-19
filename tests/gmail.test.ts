@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { isSameEmail, normalizeEmail } from "../index.js";
 
 test("Gmail normalization", async (t) => {
@@ -8,10 +8,7 @@ test("Gmail normalization", async (t) => {
 	});
 
 	await t.test("strips +tag sub-addressing", () => {
-		assert.equal(
-			normalizeEmail("johndoe+newsletter@gmail.com"),
-			"johndoe@gmail.com",
-		);
+		assert.equal(normalizeEmail("johndoe+newsletter@gmail.com"), "johndoe@gmail.com");
 	});
 
 	await t.test("lowercases the local part", () => {
@@ -23,10 +20,7 @@ test("Gmail normalization", async (t) => {
 	});
 
 	await t.test("applies dots, tags, case and alias together", () => {
-		assert.equal(
-			normalizeEmail("  John.Doe+promo@GoogleMail.com "),
-			"johndoe@gmail.com",
-		);
+		assert.equal(normalizeEmail("  John.Doe+promo@GoogleMail.com "), "johndoe@gmail.com");
 	});
 
 	await t.test("treats dotted/plussed variants as the same mailbox", () => {

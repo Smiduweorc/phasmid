@@ -1,12 +1,7 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import * as fc from "fast-check";
-import {
-	getEmailProvider,
-	isSameEmail,
-	normalizeEmail,
-	normalizeEmailDetailed,
-} from "../index.js";
+import { getEmailProvider, isSameEmail, normalizeEmail, normalizeEmailDetailed } from "../index.js";
 
 const HEADER_INJECTION = "ab+x\r\nBcc: evil@evil.com@gmail.com";
 
@@ -44,7 +39,7 @@ test("invalid input is refused before any provider rule runs", async (t) => {
 		assert.equal(normalizeEmail("x@GMAIL.com,y@gmail.com"), "x@GMAIL.com,y@gmail.com");
 	});
 
-	for (const special of ["(", ")", "<", ">", "[", "]", ":", ";", "\\", ",", "\""]) {
+	for (const special of ["(", ")", "<", ">", "[", "]", ":", ";", "\\", ",", '"']) {
 		await t.test(`an unquoted ${JSON.stringify(special)} in the local part is invalid`, () => {
 			assertRefused(`a${special}b@gmail.com`);
 		});
@@ -55,15 +50,15 @@ test("invalid input is refused before any provider rule runs", async (t) => {
 	});
 
 	await t.test("a control character inside a quoted local part is invalid", () => {
-		assertRefused("\"a\r\nb\"@gmail.com");
+		assertRefused('"a\r\nb"@gmail.com');
 	});
 
 	await t.test("an unescaped quote inside a quoted local part is invalid", () => {
-		assertRefused("\"a\"b\"@gmail.com");
+		assertRefused('"a"b"@gmail.com');
 	});
 
 	await t.test("an escaped quote inside a quoted local part is valid", () => {
-		assert.equal(normalizeEmailDetailed("\"a\\\"b\"@gmail.com").valid, true);
+		assert.equal(normalizeEmailDetailed('"a\\"b"@gmail.com').valid, true);
 	});
 
 	await t.test("a malformed domain is invalid and keeps its original case", () => {
@@ -119,25 +114,44 @@ test("getEmailProvider returns null for invalid input", async (t) => {
 });
 
 const forbidden = fc.constantFrom(
-	"\r", "\n", "\u0000", " ", "\t", "\u007f", " ", "@", ",", ";", "<", ">", "\\",
+	"\r",
+	"\n",
+	"\u0000",
+	" ",
+	"\t",
+	"\u007f",
+	" ",
+	"@",
+	",",
+	";",
+	"<",
+	">",
+	"\\",
 );
 const domains = fc.constantFrom(
-	"gmail.com", "googlemail.com", "outlook.com", "yahoo.com", "example.com",
+	"gmail.com",
+	"googlemail.com",
+	"outlook.com",
+	"yahoo.com",
+	"example.com",
 );
 const atext = fc.stringMatching(/^[A-Za-z0-9.+\-_]{1,12}$/);
 
 test("validity properties", async (t) => {
-	await t.test("a forbidden character anywhere in an unquoted local part makes it invalid", () => {
-		fc.assert(
-			fc.property(atext, forbidden, atext, domains, (before, bad, after, domain) => {
-				const input = `${before}${bad}${after}@${domain}`;
-				const result = normalizeEmailDetailed(input);
-				assert.equal(result.valid, false);
-				assert.equal(result.normalized, input.trim());
-				assert.equal(isSameEmail(input, `${before}@${domain}`), false);
-			}),
-		);
-	});
+	await t.test(
+		"a forbidden character anywhere in an unquoted local part makes it invalid",
+		() => {
+			fc.assert(
+				fc.property(atext, forbidden, atext, domains, (before, bad, after, domain) => {
+					const input = `${before}${bad}${after}@${domain}`;
+					const result = normalizeEmailDetailed(input);
+					assert.equal(result.valid, false);
+					assert.equal(result.normalized, input.trim());
+					assert.equal(isSameEmail(input, `${before}@${domain}`), false);
+				}),
+			);
+		},
+	);
 
 	await t.test("normalizing a valid address twice gives the same valid address", () => {
 		fc.assert(

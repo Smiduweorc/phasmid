@@ -1,11 +1,6 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-	DEFAULT_PROVIDERS,
-	getEmailProvider,
-	isSameEmail,
-	normalizeEmail,
-} from "../index.js";
+import { test } from "node:test";
+import { DEFAULT_PROVIDERS, getEmailProvider, isSameEmail, normalizeEmail } from "../index.js";
 
 test("Microsoft (Outlook/Hotmail/Live)", async (t) => {
 	await t.test("strips +tag but keeps dots", () => {

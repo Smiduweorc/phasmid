@@ -10,7 +10,7 @@ Phasmid normalizes email addresses with each provider's rules (Gmail dots, `+tag
 npm install phasmid
 ```
 
-ESM only, no runtime dependencies, no `node:` imports. Node 22+ (CI runs 22 and 24 on Linux, macOS and Windows), Bun and Deno (CI runs the built package on both), and browsers (checked by hand in Chromium, not in CI).
+ESM only, no runtime dependencies, no `node:` imports. Node 26+ (CI runs Node 26 on Linux, macOS and Windows), Bun and Deno (CI runs the built package on both), and browsers (checked by hand in Chromium, not in CI).
 
 ## Quick start
 
@@ -357,6 +357,13 @@ await db.users.insert({ email: input, emailKey: normalized });
 - MX names the server that receives the mail. A Workspace or Microsoft 365 domain behind a filtering gateway (Proofpoint, Mimecast) has the gateway's MX hosts and gets no rule. Add an `mxOverrides` entry for it.
 - A Microsoft 365 tenant admin can turn plus-addressing off, after which `a+b@` and `a@` are different mailboxes. For such a tenant, override `microsoft-365` without `subaddressSeparators`.
 - Timeouts, retries and coalescing of concurrent lookups for one domain are not included: put them in your `resolveMx` (Firefly does all three). How long a cached lookup stays fresh is your store's call (Repletes handles refresh policy).
+
+## TypeScript 7
+
+`tsc` is TypeScript 7 (the native compiler), installed as `typescript7`. The
+`typescript` name points at `@typescript/typescript6` because TypeDoc still
+loads the TypeScript 6 JavaScript API, which TypeScript 7 does not ship. Drop
+the alias once TypeDoc supports TypeScript 7.
 
 ## License
 

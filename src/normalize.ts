@@ -3,8 +3,8 @@ import { DEFAULT_PROVIDERS } from "./providers.js";
 import type {
 	DefaultRule,
 	MxProviderRule,
-	NormalizeOptions,
 	NormalizedEmail,
+	NormalizeOptions,
 	ProviderRule,
 } from "./types.js";
 
@@ -16,15 +16,12 @@ const CONSERVATIVE_DEFAULT: Required<DefaultRule> = {
 };
 
 /** A basic domain shape: labels separated by dots, with a final TLD label. */
-export const DOMAIN_RE =
-	/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+export const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
 
 /** Lazily-built registry for the default-only case (the common path). */
 let defaultRegistry: Map<string, ProviderRule> | null = null;
 
-function buildRegistry(
-	providers: readonly ProviderRule[],
-): Map<string, ProviderRule> {
+function buildRegistry(providers: readonly ProviderRule[]): Map<string, ProviderRule> {
 	const map = new Map<string, ProviderRule>();
 	for (const provider of providers) {
 		for (const domain of provider.domains) {
@@ -36,7 +33,8 @@ function buildRegistry(
 
 function getRegistry(options: NormalizeOptions): Map<string, ProviderRule> {
 	if (!options.providers && !options.replaceDefaultProviders) {
-		return (defaultRegistry ??= buildRegistry(DEFAULT_PROVIDERS));
+		defaultRegistry ??= buildRegistry(DEFAULT_PROVIDERS);
+		return defaultRegistry;
 	}
 	const base = options.replaceDefaultProviders ? [] : DEFAULT_PROVIDERS;
 	// Later entries override earlier ones, so user providers take precedence.
@@ -52,7 +50,7 @@ function splitEmail(email: string): { local: string; domain: string } | null {
 
 /** A quoted local part (`"a b"@x.com`) is preserved verbatim. */
 function isQuoted(local: string): boolean {
-	return local.length >= 2 && local.startsWith("\"") && local.endsWith("\"");
+	return local.length >= 2 && local.startsWith('"') && local.endsWith('"');
 }
 
 function stripSubaddress(
@@ -88,9 +86,7 @@ const QUOTED_LOCAL_RE = /^"(?:[^"\\\p{Cc}]|\\[^\p{Cc}])*"$/u;
 const UNQUOTED_LOCAL_RE = /^[^\s\p{Cc}()<>[\]:;@\\,"]+$/u;
 
 function isValidLocal(local: string): boolean {
-	return isQuoted(local)
-		? QUOTED_LOCAL_RE.test(local)
-		: UNQUOTED_LOCAL_RE.test(local);
+	return isQuoted(local) ? QUOTED_LOCAL_RE.test(local) : UNQUOTED_LOCAL_RE.test(local);
 }
 
 /**
@@ -143,8 +139,7 @@ export function normalizeCore(
 
 	const lookupDomain = parts.domain.toLowerCase();
 	const provider = getRegistry(options).get(lookupDomain) ?? null;
-	const rule =
-		provider ?? detected ?? options.defaultRule ?? CONSERVATIVE_DEFAULT;
+	const rule = provider ?? detected ?? options.defaultRule ?? CONSERVATIVE_DEFAULT;
 
 	let local = parts.local;
 	let subaddress: string | null = null;
@@ -188,10 +183,7 @@ export function normalizeCore(
  *
  * @throws {PhasmidError} `email-not-string` if `email` is not a string.
  */
-export function normalizeEmail(
-	email: string,
-	options?: NormalizeOptions,
-): string {
+export function normalizeEmail(email: string, options?: NormalizeOptions): string {
 	return normalizeEmailDetailed(email, options).normalized;
 }
 
@@ -199,10 +191,7 @@ export function normalizeEmail(
  * Return the id of the provider that handles the given address's domain, or
  * `null` if no provider matches (or the input is not a valid address).
  */
-export function getEmailProvider(
-	email: string,
-	options?: NormalizeOptions,
-): string | null {
+export function getEmailProvider(email: string, options?: NormalizeOptions): string | null {
 	if (typeof email !== "string") return null;
 	return normalizeEmailDetailed(email, options).providerId;
 }
@@ -212,11 +201,7 @@ export function getEmailProvider(
  * canonical address, i.e. they deliver to the same mailbox under the
  * configured rules. Invalid input never matches anything, itself included.
  */
-export function isSameEmail(
-	a: string,
-	b: string,
-	options?: NormalizeOptions,
-): boolean {
+export function isSameEmail(a: string, b: string, options?: NormalizeOptions): boolean {
 	const left = normalizeEmailDetailed(a, options);
 	const right = normalizeEmailDetailed(b, options);
 	return left.valid && right.valid && left.normalized === right.normalized;

@@ -1,6 +1,6 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PhasmidError, normalizeEmail, normalizeEmailDetailed } from "../index.js";
+import { test } from "node:test";
+import { normalizeEmail, normalizeEmailDetailed, PhasmidError } from "../index.js";
 
 test("unknown domains (conservative default)", async (t) => {
 	await t.test("domain is lowercased but local-part case is preserved", () => {
@@ -18,10 +18,7 @@ test("unknown domains (conservative default)", async (t) => {
 
 test("quoted local parts", async (t) => {
 	await t.test("preserves quoted local parts", () => {
-		assert.equal(
-			normalizeEmail("\"John..Doe+x\"@gmail.com"),
-			"\"John..Doe+x\"@gmail.com",
-		);
+		assert.equal(normalizeEmail('"John..Doe+x"@gmail.com'), '"John..Doe+x"@gmail.com');
 	});
 });
 
@@ -41,23 +38,25 @@ test("input handling", async (t) => {
 	});
 
 	await t.test("the address is split on the last @", () => {
-		const lastAt = normalizeEmailDetailed("\"a@b\"@gmail.com");
+		const lastAt = normalizeEmailDetailed('"a@b"@gmail.com');
 		assert.equal(lastAt.domain, "gmail.com");
-		assert.equal(lastAt.local, "\"a@b\"");
+		assert.equal(lastAt.local, '"a@b"');
 	});
 
 	await t.test("throws TypeError for non-string input", () => {
-		assert.throws(
-			() => {
-				// @ts-expect-error testing the runtime guard
-				normalizeEmail(undefined);
-			},
-			TypeError,
-		);
+		assert.throws(() => {
+			// @ts-expect-error testing the runtime guard
+			normalizeEmail(undefined);
+		}, TypeError);
 	});
 
 	await t.test("non-string input is refused with email-not-string and its type", () => {
-		for (const [input, type] of [[undefined, "undefined"], [null, "object"], [5, "number"], [{}, "object"]] as const) {
+		for (const [input, type] of [
+			[undefined, "undefined"],
+			[null, "object"],
+			[5, "number"],
+			[{}, "object"],
+		] as const) {
 			assert.throws(
 				// @ts-expect-error testing the runtime guard
 				() => normalizeEmailDetailed(input),
@@ -65,7 +64,10 @@ test("input handling", async (t) => {
 					assert.ok(e instanceof PhasmidError);
 					assert.equal(e.code, "email-not-string");
 					assert.equal(e.subject, type);
-					assert.equal(e.message, `phasmid: Expected email to be a string, received ${type}`);
+					assert.equal(
+						e.message,
+						`phasmid: Expected email to be a string, received ${type}`,
+					);
 					return true;
 				},
 			);

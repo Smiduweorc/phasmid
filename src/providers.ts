@@ -113,14 +113,7 @@ export const DEFAULT_PROVIDERS: readonly ProviderRule[] = Object.freeze([
 	},
 	{
 		id: "yandex",
-		domains: [
-			"yandex.com",
-			"yandex.ru",
-			"ya.ru",
-			"yandex.by",
-			"yandex.kz",
-			"yandex.ua",
-		],
+		domains: ["yandex.com", "yandex.ru", "ya.ru", "yandex.by", "yandex.kz", "yandex.ua"],
 		lowercaseLocal: true,
 		subaddressSeparators: ["+"],
 	},

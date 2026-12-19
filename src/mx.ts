@@ -1,12 +1,7 @@
 import { PhasmidError } from "./errors.js";
 import { DOMAIN_RE, normalizeCore } from "./normalize.js";
 import { DEFAULT_MX_PROVIDERS } from "./providers.js";
-import type {
-	MxNormalizeOptions,
-	MxProviderRule,
-	MxRecord,
-	NormalizedEmail,
-} from "./types.js";
+import type { MxNormalizeOptions, MxProviderRule, MxRecord, NormalizedEmail } from "./types.js";
 
 /** Lowercase and drop the trailing dot of a fully qualified name. */
 function toHost(name: string): string {
@@ -36,18 +31,12 @@ function planMx(options: MxNormalizeOptions): MxPlan {
 
 	const user = options.mxProviders ?? [];
 	if (!Array.isArray(user)) {
-		throw new PhasmidError(
-			"invalid-mx-providers",
-			"mxProviders must be an array of MX rules",
-		);
+		throw new PhasmidError("invalid-mx-providers", "mxProviders must be an array of MX rules");
 	}
 	const ids = new Set<string>();
 	for (const rule of user) {
 		if (typeof rule?.id !== "string" || rule.id.length === 0) {
-			throw new PhasmidError(
-				"invalid-mx-rule",
-				"Every MX rule needs a non-empty string id",
-			);
+			throw new PhasmidError("invalid-mx-rule", "Every MX rule needs a non-empty string id");
 		}
 		if (ids.has(rule.id)) {
 			throw new PhasmidError(
@@ -136,10 +125,7 @@ function checkRecords(records: unknown, source: string): MxRecord[] {
 	return records as MxRecord[];
 }
 
-async function lookupMx(
-	domain: string,
-	options: MxNormalizeOptions,
-): Promise<MxRecord[]> {
+async function lookupMx(domain: string, options: MxNormalizeOptions): Promise<MxRecord[]> {
 	const cache = options.mxCache;
 	if (cache) {
 		const hit: unknown = await cache.get(domain);

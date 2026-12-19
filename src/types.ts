@@ -155,9 +155,7 @@ export type MxResolver = (domain: string) => Promise<MxRecord[]>;
  */
 export interface MxCache {
 	/** The cached records for `domain`, or `undefined` on a miss. */
-	get(
-		domain: string,
-	): MxRecord[] | undefined | Promise<MxRecord[] | undefined>;
+	get(domain: string): MxRecord[] | undefined | Promise<MxRecord[] | undefined>;
 	/** Store the records for `domain`. The return value is ignored. */
 	set(domain: string, records: MxRecord[]): unknown;
 }
