@@ -140,8 +140,8 @@ const atext = fc.stringMatching(/^[A-Za-z0-9.+\-_]{1,12}$/);
 test("validity properties", async (t) => {
 	await t.test(
 		"a forbidden character anywhere in an unquoted local part makes it invalid",
-		() => {
-			fc.assert(
+		async () => {
+			await fc.assert(
 				fc.property(atext, forbidden, atext, domains, (before, bad, after, domain) => {
 					const input = `${before}${bad}${after}@${domain}`;
 					const result = normalizeEmailDetailed(input);
@@ -153,8 +153,8 @@ test("validity properties", async (t) => {
 		},
 	);
 
-	await t.test("normalizing a valid address twice gives the same valid address", () => {
-		fc.assert(
+	await t.test("normalizing a valid address twice gives the same valid address", async () => {
+		await fc.assert(
 			fc.property(atext, domains, (local, domain) => {
 				const once = normalizeEmailDetailed(`${local}@${domain}`);
 				fc.pre(once.valid);
@@ -165,8 +165,8 @@ test("validity properties", async (t) => {
 		);
 	});
 
-	await t.test("arbitrary strings never throw and invalid ones come back trimmed", () => {
-		fc.assert(
+	await t.test("arbitrary strings never throw and invalid ones come back trimmed", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary" }), (input) => {
 				const result = normalizeEmailDetailed(input);
 				if (!result.valid) assert.equal(result.normalized, input.trim());
