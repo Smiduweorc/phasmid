@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - Bump typescript-eslint from 8.74.0 to 8.75.0
 - Bump @types/node from 26.6.11 to 26.6.12
 - Bump eslint from 10.16.0 to 10.17.0
+- [**breaking**] Upgraded ts major and fastc
 
 ## [3.0.0] - 2026-11-27
 
